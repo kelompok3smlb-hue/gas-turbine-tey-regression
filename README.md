@@ -41,7 +41,14 @@ The diagram below summarizes the research process, from raw data to the final re
 6. **Model evaluation:** compare all six models on the test set using RMSE, MAE, and R².
 7. **Best model analysis:** examine the predictions, residuals, and permutation importance of the best model.
 8. **Conclusion:** summarize the findings in the final report.
+## ⚙️ Modeling Decisions
 
+- **Outliers were retained** because all values remain within physically reasonable ranges.
+- **TEY was not transformed.** Its skewness is only 0.12, and a log transformation did not improve symmetry.
+- **Standardization was done inside the pipeline**, using training data only, to prevent data leakage.
+- **The test set was not used for tuning.** It was used only for the final evaluation.
+- **Stacking was trained on out-of-fold predictions** with non-negative weights, so the base models do not predict data they have already seen.
+- **MARS was implemented directly in the notebook** because of limitations of the `py-earth` library.
 ## 🏆 Results
 
 ### Model comparison
@@ -66,15 +73,24 @@ The diagram below summarizes the research process, from raw data to the final re
 </p>
 
 CDP, TIT, GTEP, and AT contribute most to the predictions, while CO and NOx add very little.
+## 💡 Key Findings
 
+- **TEY is largely captured by linear relationships.** Elastic Net alone achieves an R² of 99.6%.
+- **Combining models still improves accuracy.** Stacking lowers the RMSE by about 40% compared with Elastic Net.
+- **Not every base model adds value.** The Stacking ensemble relies on MLP, Gradient Boosting, and SVR, while MARS and Elastic Net receive zero weight.
+- **MLP is a practical alternative.** Its RMSE is only 0.039 MWh higher than Stacking, with a much shorter training time.
+## ⚠️ Limitations
 
+- **Random split.** Hourly observations are correlated over time, so the test errors may be optimistic. Performance on future periods has not been evaluated.
+- **Subsample tuning.** Hyperparameters were tuned on 8,000 training observations because of the computational cost of SVR.
+- **Correlated predictors.** CDP, TIT, and GTEP are highly correlated, so their individual importance should be interpreted together.
+- **Association, not causation.** Variable importance shows contribution to the predictions, not cause and effect. CO and NOx are products of combustion rather than drivers of TEY.
+## 🔭 Future Work
 
-
-
-
-
-
-
+1. **Test on future periods.** Train on 2011–2013 and test on 2014–2015 to measure how well the models handle new operating conditions.
+2. **Tune with time-based validation** so that model selection also reflects changes over time.
+3. **Predict TEY from ambient variables only** to support forecasting before turbine operating data are available.
+4. **Add prediction intervals** to show the uncertainty of each prediction.
 ## 🚀 Quick Start
 
 The notebook was run on Google Colab with Python 3.13. A GPU is not required. Running all cells takes about 40 minutes or more.
@@ -107,6 +123,26 @@ jupyter notebook FP_SML_Kel3_TEY.ipynb
 
 > [!IMPORTANT]
 > Keep the five CSV files in the same folder as the notebook. Otherwise, the data will not be found.
+## 📁 Project Structure 
+eh ini kasarannya aja gahh nanti kalo udah dimasukin yg lain tinggal di ganti"
+
+```text
+gas-turbine-tey-regression/
+├── README.md                             # Project overview
+├── FP_SML_Kel3_TEY.ipynb                 # Full analysis with outputs
+├── gt_2011.csv ... gt_2015.csv           # Hourly gas turbine data by year
+├── workflow.png                          # Research workflow diagram
+└── permutation_importance_stacking.png   # Variable importance figure
+```
+
+## 📄 License
+
+The code is released under the MIT License. The dataset is provided by the UCI Machine Learning Repository under the CC BY 4.0 license.
+
+## 👥 Authors
+
+Group 3, Statistical Machine Learning
+- [Nama anggota]
 
 
 
